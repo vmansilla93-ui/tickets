@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Tickets.Api/Tickets.Api.csproj" />
+  <Project Path="Tickets.Core/Tickets.Core.csproj" />
+  <Project Path="Tickets.Data/Tickets.Data.csproj" />
+  <Project Path="Tickets.Tests/Tickets.Tests.csproj" />
+</Solution>
