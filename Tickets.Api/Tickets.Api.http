@@ -4,3 +4,40 @@ GET {{Tickets.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+POST http://localhost:5260/api/tickets
+Content-Type: application/json
+
+{
+  "titulo": "No imprime la impresora",
+  "descripcion": "Sale error de papel atascado",
+  "solicitanteId": 1,
+  "categoriaId": 1,
+  "prioridadId": 2
+}
+
+###
+GET http://localhost:5260/api/tickets
+
+###
+GET http://localhost:5260/api/tickets/1
+
+###
+PATCH http://localhost:5260/api/tickets/1/estado
+Content-Type: application/json
+
+{
+  "estadoId": 2
+}
+
+###
+GET http://localhost:5260/api/tickets/999
+
+###
+PATCH http://localhost:5260/api/tickets/1/estado
+Content-Type: application/json
+
+{
+  "estadoId": 4
+}
+
