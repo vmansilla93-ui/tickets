@@ -24,3 +24,13 @@ public class CambiarEstadoDto
 {
     public byte EstadoId { get; set; }
 }
+
+public record ComentarioDto(
+    int Id, string Usuario, string Texto, bool EsInterno, DateTime Fecha);
+
+public class CrearComentarioDto
+{
+    public int UsuarioId { get; set; }   // temporal, hasta tener login
+    [Required] public string Texto { get; set; } = "";
+    public bool EsInterno { get; set; }
+}

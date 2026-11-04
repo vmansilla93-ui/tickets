@@ -78,4 +78,45 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
         await db.SaveChangesAsync();
         return NoContent();
     }
+
+    [HttpGet("{id:int}/comentarios")]
+    public async Task<ActionResult<List<ComentarioDto>>> ListarComentarios(int id)
+    {
+        var ticketExiste = await db.Tickets.AnyAsync(t => t.Id == id);
+        if (!ticketExiste)
+            return NotFound();
+
+        return await db.Comentarios
+            .AsNoTracking()
+            .Where(c => c.TicketId == id)
+            .OrderBy(c => c.Fecha)
+            .Select(c => new ComentarioDto(
+                c.Id, c.Usuario.Nombre, c.Texto, c.EsInterno, c.Fecha))
+            .ToListAsync();
+    }
+
+    [HttpPost("{id:int}/comentarios")]
+    public async Task<ActionResult> AgregarComentario(int id, CrearComentarioDto dto)
+    {
+        var ticketExiste = await db.Tickets.AnyAsync(t => t.Id == id);
+        if (!ticketExiste)
+            return NotFound();
+
+        var usuarioExiste = await db.Usuarios.AnyAsync(u => u.Id == dto.UsuarioId);
+        if (!usuarioExiste)
+            return BadRequest("El usuario indicado no existe.");
+
+        var comentario = new Comentario
+        {
+            TicketId = id,
+            UsuarioId = dto.UsuarioId,
+            Texto = dto.Texto,
+            EsInterno = dto.EsInterno
+        };
+
+        db.Comentarios.Add(comentario);
+        await db.SaveChangesAsync();
+
+        return Created($"/api/tickets/{id}/comentarios", new { comentario.Id });
+    }
 }
