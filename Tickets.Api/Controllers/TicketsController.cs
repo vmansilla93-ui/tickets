@@ -119,4 +119,24 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
 
         return Created($"/api/tickets/{id}/comentarios", new { comentario.Id });
     }
+
+    [HttpPatch("{id:int}/tecnico")]
+    public async Task<ActionResult> AsignarTecnico(int id, AsignarTecnicoDto dto)
+    {
+        var tecnico = await db.Usuarios
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == dto.TecnicoId);
+
+        if (tecnico is null || tecnico.RolId != 2 || !tecnico.Activo)
+            return BadRequest("El usuario indicado no es un técnico activo.");
+
+        var ticket = await db.Tickets.FindAsync(id);
+        if (ticket is null)
+            return NotFound();
+
+        ticket.TecnicoId = dto.TecnicoId;
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
 }

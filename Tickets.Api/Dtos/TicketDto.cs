@@ -34,3 +34,8 @@ public class CrearComentarioDto
     [Required] public string Texto { get; set; } = "";
     public bool EsInterno { get; set; }
 }
+
+public class AsignarTecnicoDto
+{
+    public int TecnicoId { get; set; }
+}

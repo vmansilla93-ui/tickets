@@ -41,3 +41,43 @@ Content-Type: application/json
   "estadoId": 4
 }
 
+###
+POST http://localhost:5260/api/tickets/1/comentarios
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "texto": "Ya revisé la impresora, le falta toner.",
+  "esInterno": false
+}
+
+###
+POST http://localhost:5260/api/tickets/1/comentarios
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "texto": "Pedir toner al proveedor.",
+  "esInterno": true
+}
+
+###
+GET http://localhost:5260/api/tickets/1/comentarios
+
+###
+POST http://localhost:5260/api/tickets/999/comentarios
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "texto": "Este ticket no existe"
+}
+
+###
+POST http://localhost:5260/api/tickets/1/comentarios
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "texto": ""
+}
