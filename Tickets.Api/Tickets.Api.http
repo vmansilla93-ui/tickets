@@ -81,3 +81,80 @@ Content-Type: application/json
   "usuarioId": 1,
   "texto": ""
 }
+
+# Arranco con asignacion de técnico
+
+###
+
+PATCH http://localhost:5260/api/tickets/1/tecnico
+Content-Type: application/json
+
+{
+  "tecnicoId": 2
+}
+
+###
+
+GET http://localhost:5260/api/tickets/1
+
+###
+
+PATCH http://localhost:5260/api/tickets/1/tecnico
+Content-Type: application/json
+
+{
+  "tecnicoId": 1
+}
+
+###
+
+PATCH http://localhost:5260/api/tickets/999/tecnico
+Content-Type: application/json
+
+{
+  "tecnicoId": 2
+}
+
+// Probamos el login
+
+###
+
+POST http://localhost:5260/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana Solicitante",
+  "email": "ana@ejemplo.com",
+  "password": "Clave12345"
+}
+
+###
+
+POST http://localhost:5260/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Tomás Técnico",
+  "email": "tomas@ejemplo.com",
+  "password": "Clave12345"
+}
+
+###
+
+POST http://localhost:5260/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@ejemplo.com",
+  "password": "Clave12345"
+}
+
+###
+
+POST http://localhost:5260/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@ejemplo.com",
+  "password": "otra-clave"
+}
