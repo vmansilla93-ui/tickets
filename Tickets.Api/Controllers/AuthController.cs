@@ -27,6 +27,7 @@ public class AuthController(
             Nombre = dto.Nombre.Trim(),
             Email = email,
             RolId = 1, // Solicitante
+            Activo = true,
             PasswordHash = ""
         };
         usuario.PasswordHash = hasher.HashPassword(usuario, dto.Password);

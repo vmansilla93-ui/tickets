@@ -156,5 +156,28 @@ Content-Type: application/json
 
 {
   "email": "ana@ejemplo.com",
-  "password": "otra-clave"
+  "password": "Clave12345"
+}
+
+  // Dio error el login porque no los usuarios se generan inactivos en BD (activo=0)
+
+###
+
+POST http://localhost:5260/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Victor TeniaRazon",
+  "email": "sensei@ejemplo.com",
+  "password": "Clave12345"
+}
+
+###
+
+POST http://localhost:5260/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "sensei@ejemplo.com",
+  "password": "Clave12345"
 }
