@@ -1,4 +1,6 @@
 @Tickets.Api_HostAddress = http://localhost:5260
+@tokenAna = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJUaWNrZXRzLldlYiIsImlzcyI6IlRpY2tldHMuQXBpIiwiZXhwIjoxNzk0NDAyNDE4LCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQW5hIFNvbGljaXRhbnRlIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiU29saWNpdGFudGUiLCJpYXQiOjE3OTQzOTUyMTgsIm5iZiI6MTc5NDM5NTIxOH0.0_Ovik2Ob7Z0WlnVUv49ASsRao0BORWFiGLEYHZEQxA
+@tokenTomas = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJUaWNrZXRzLldlYiIsImlzcyI6IlRpY2tldHMuQXBpIiwiZXhwIjoxNzk0NDAyNzE2LCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiVG9tw6FzIFTDqWNuaWNvIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiVGVjbmljbyIsImlhdCI6MTc5NDM5NTUxNiwibmJmIjoxNzk0Mzk1NTE2fQ.k6oa9jSViU6lGaQ0Imjgz4-FWc9HUJt48CocDEttBH8
 
 GET {{Tickets.Api_HostAddress}}/weatherforecast/
 Accept: application/json
@@ -155,11 +157,11 @@ POST http://localhost:5260/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "ana@ejemplo.com",
+  "email": "tomas@ejemplo.com",
   "password": "Clave12345"
 }
 
-  // Dio error el login porque no los usuarios se generan inactivos en BD (activo=0)
+   
 
 ###
 
@@ -181,3 +183,46 @@ Content-Type: application/json
   "email": "sensei@ejemplo.com",
   "password": "Clave12345"
 }
+
+###
+
+GET http://localhost:5260/api/tickets
+Authorization: Bearer {{tokenAna}}
+
+###
+
+POST http://localhost:5260/api/tickets
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{
+  "titulo": "No imprime la impresora",
+  "descripcion": "Sale error de papel atascado",
+  "categoriaId": 1,
+  "prioridadId": 2
+}
+
+###
+
+PATCH http://localhost:5260/api/tickets/1/estado
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{
+  "estadoId": 2
+}
+
+###
+
+PATCH http://localhost:5260/api/tickets/1/estado
+Authorization: Bearer {{tokenTomas}}
+Content-Type: application/json
+
+{
+  "estadoId": 2
+}
+
+###
+
+GET http://localhost:5260/api/tickets
+Authorization: Bearer {{tokenTomas}}

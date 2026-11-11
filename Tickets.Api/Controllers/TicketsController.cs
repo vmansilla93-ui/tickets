@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tickets.Api.Dtos;
 using Tickets.Data.Entities;
@@ -7,13 +9,24 @@ namespace Tickets.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class TicketsController(TicketsDbContext db) : ControllerBase
 {
+    private int UsuarioActualId =>
+        int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    private bool EsPersonalDeSoporte =>
+        User.IsInRole("Tecnico") || User.IsInRole("Admin");
+
     [HttpGet]
     public async Task<ActionResult<List<TicketListItemDto>>> Listar()
     {
+        var usuarioId = UsuarioActualId;
+        var verTodos = EsPersonalDeSoporte;
+
         return await db.Tickets
             .AsNoTracking()
+            .Where(t => verTodos || t.SolicitanteId == usuarioId)
             .OrderByDescending(t => t.FechaCreacion)
             .Select(t => new TicketListItemDto(
                 t.Id, t.Titulo, t.Estado.Nombre, t.Prioridad.Nombre,
@@ -30,7 +43,7 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
         {
             Titulo = dto.Titulo,
             Descripcion = dto.Descripcion,
-            SolicitanteId = dto.SolicitanteId,
+            SolicitanteId = UsuarioActualId,
             CategoriaId = dto.CategoriaId,
             PrioridadId = dto.PrioridadId,
             EstadoId = 1 // Abierto
@@ -45,9 +58,12 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TicketDetalleDto>> Obtener(int id)
     {
+        var usuarioId = UsuarioActualId;
+        var verTodos = EsPersonalDeSoporte;
+
         var ticket = await db.Tickets
             .AsNoTracking()
-            .Where(t => t.Id == id)
+            .Where(t => t.Id == id && (verTodos || t.SolicitanteId == usuarioId))
             .Select(t => new TicketDetalleDto(
                 t.Id, t.Titulo, t.Descripcion, t.Estado.Nombre, t.Prioridad.Nombre,
                 t.Categoria.Nombre, t.Solicitante.Nombre,
@@ -61,6 +77,7 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
         return ticket;
     }
 
+    [Authorize(Roles = "Tecnico,Admin")]
     [HttpPatch("{id:int}/estado")]
     public async Task<ActionResult> CambiarEstado(int id, CambiarEstadoDto dto)
     {
@@ -82,13 +99,17 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
     [HttpGet("{id:int}/comentarios")]
     public async Task<ActionResult<List<ComentarioDto>>> ListarComentarios(int id)
     {
-        var ticketExiste = await db.Tickets.AnyAsync(t => t.Id == id);
-        if (!ticketExiste)
+        var usuarioId = UsuarioActualId;
+        var verTodos = EsPersonalDeSoporte;
+
+        var ticketVisible = await db.Tickets
+            .AnyAsync(t => t.Id == id && (verTodos || t.SolicitanteId == usuarioId));
+        if (!ticketVisible)
             return NotFound();
 
         return await db.Comentarios
             .AsNoTracking()
-            .Where(c => c.TicketId == id)
+            .Where(c => c.TicketId == id && (verTodos || !c.EsInterno))
             .OrderBy(c => c.Fecha)
             .Select(c => new ComentarioDto(
                 c.Id, c.Usuario.Nombre, c.Texto, c.EsInterno, c.Fecha))
@@ -98,18 +119,21 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
     [HttpPost("{id:int}/comentarios")]
     public async Task<ActionResult> AgregarComentario(int id, CrearComentarioDto dto)
     {
-        var ticketExiste = await db.Tickets.AnyAsync(t => t.Id == id);
-        if (!ticketExiste)
-            return NotFound();
+        var usuarioId = UsuarioActualId;
+        var verTodos = EsPersonalDeSoporte;
 
-        var usuarioExiste = await db.Usuarios.AnyAsync(u => u.Id == dto.UsuarioId);
-        if (!usuarioExiste)
-            return BadRequest("El usuario indicado no existe.");
+        if (dto.EsInterno && !verTodos)
+            return Forbid();
+
+        var ticketVisible = await db.Tickets
+            .AnyAsync(t => t.Id == id && (verTodos || t.SolicitanteId == usuarioId));
+        if (!ticketVisible)
+            return NotFound();
 
         var comentario = new Comentario
         {
             TicketId = id,
-            UsuarioId = dto.UsuarioId,
+            UsuarioId = usuarioId,
             Texto = dto.Texto,
             EsInterno = dto.EsInterno
         };
@@ -120,6 +144,7 @@ public class TicketsController(TicketsDbContext db) : ControllerBase
         return Created($"/api/tickets/{id}/comentarios", new { comentario.Id });
     }
 
+    [Authorize(Roles = "Tecnico,Admin")]
     [HttpPatch("{id:int}/tecnico")]
     public async Task<ActionResult> AsignarTecnico(int id, AsignarTecnicoDto dto)
     {

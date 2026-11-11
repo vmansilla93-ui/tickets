@@ -10,7 +10,7 @@ public class CrearTicketDto
 {
     [Required, StringLength(200)] public string Titulo { get; set; } = "";
     [Required] public string Descripcion { get; set; } = "";
-    public int SolicitanteId { get; set; }   // temporal, hasta tener login
+    //public int SolicitanteId { get; set; }   // temporal, hasta tener login - 10/11 dejo comentado porque ya estamos en login y no se va a usar, pero lo dejo por si acaso
     public int CategoriaId { get; set; }
     public byte PrioridadId { get; set; }
 }
@@ -30,7 +30,7 @@ public record ComentarioDto(
 
 public class CrearComentarioDto
 {
-    public int UsuarioId { get; set; }   // temporal, hasta tener login
+    // public int UsuarioId { get; set; }   // temporal, hasta tener login  - 10/11 dejo comentado porque ya estamos en login y no se va a usar, pero lo dejo por si acaso
     [Required] public string Texto { get; set; } = "";
     public bool EsInterno { get; set; }
 }
