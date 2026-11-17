@@ -291,3 +291,39 @@ Content-Type: application/json
   "email": "luis@ejemplo.com",
   "password": "Clave12345"
 }
+
+###
+
+GET http://localhost:5260/api/tickets
+Authorization: Bearer {{tokenLuis}}
+
+###
+
+GET http://localhost:5260/api/tickets/1
+Authorization: Bearer {{tokenLuis}}
+
+###
+
+GET http://localhost:5260/api/tickets/1/comentarios
+Authorization: Bearer {{tokenLuis}}
+
+###
+
+POST http://localhost:5260/api/tickets/1/comentarios
+Authorization: Bearer {{tokenLuis}}
+Content-Type: application/json
+
+{
+  "texto": "Quiero meterme en un ticket ajeno",
+  "esInterno": false
+}
+
+###
+
+PATCH http://localhost:5260/api/tickets/1/estado
+Authorization: Bearer {{tokenLuis}}
+Content-Type: application/json
+
+{
+  "estadoId": 4
+}
